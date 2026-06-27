@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Application POS Pro
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_MODE: remote
+      COUCHDB_URL: http://couchdb:5984
+      DB_USER: admin
+      DB_PASSWORD: password
+      AUTO_SYNC: "true"
+    depends_on:
+      - couchdb
+    networks:
+      - pos-network
+
+  # CouchDB Database
+  couchdb:
+    image: couchdb:3.2-latest
+    ports:
+      - "5984:5984"
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: password
+    volumes:
+      - couchdb_data:/opt/couchdb/data
+    networks:
+      - pos-network
+
+volumes:
+  couchdb_data:
+
+networks:
+  pos-network:
+    driver: bridge

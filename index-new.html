@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>POS Pro - Caisse Professionnelle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/pouchdb@7.3.0/dist/pouchdb.min.js"></script>
+  <script src="config.js"></script>
+  <script src="responsive.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">M</div>
+        <div class="brand-text">
+          <strong>QUINCAILLERIE</strong>
+          <small>MANDROSO</small>
+        </div>
+      </div>
+
+      <nav id="main-nav">
+        <button data-tab="dashboard" data-permission="">Tableau de bord</button>
+        <button data-tab="sales" data-permission="sales">Vente</button>
+        <button data-tab="products" data-permission="products">Produits</button>
+        <button data-tab="clients" data-permission="clients">Clients</button>
+        <button data-tab="stock" data-permission="stock">Stock</button>
+        <button data-tab="reports" data-permission="reports">Rapports</button>
+        <button data-tab="users" data-permission="">Utilisateurs</button>
+        <button data-tab="settings" data-permission="">Paramètres</button>
+      </nav>
+
+      <div class="sidebar-shortcuts">
+        <div class="shortcut-title">Raccourcis</div>
+        <button class="shortcut-btn btn-new">Nouveau Ticket</button>
+        <button class="shortcut-btn">Recherche Ticket</button>
+      </div>
+    </aside>
+
+    <div class="app-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="search-box global-search">
+            <input id="global-search" type="text" placeholder="Rechercher un produit (code, nom, référence...)" />
+            <span class="search-icon">🔎</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="date-chip" id="date-now"></div>
+          <div id="user-area"></div>
+        </div>
+      </header>
+
+      <main>
+        <section id="auth" class="tab card">
+          <h2>Authentification</h2>
+          <div class="auth-layout">
+            <div class="auth-card">
+              <h3>Connexion</h3>
+              <div class="form-group">
+                <label>Identifiant</label>
+                <input id="login-username" placeholder="ex: admin" />
+              </div>
+              <div class="form-group">
+                <label>Mot de passe</label>
+                <input id="login-password" type="password" placeholder="●●●●●" />
+              </div>
+              <button id="btn-login" class="primary">Connexion</button>
+              <p class="hint">
+                Comptes de démonstration:<br />
+                admin / admin<br />
+                cashier / cashier<br />
+                manager / manager
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="dashboard" class="tab hidden card">
+          <h2>Tableau de bord</h2>
+          <div id="dashboard-stats"></div>
+        </section>
+
+        <section id="sales" class="tab hidden sales-section">
+          <div class="sales-container">
+            <div class="sales-center card panel-dark">
+              <div class="sales-header">
+                <div class="search-box">
+                  <input id="product-search" type="text" placeholder="Rechercher un produit (code, nom, référence...)" />
+                  <span class="search-icon">🔎</span>
+                </div>
+              </div>
+
+              <div class="action-buttons">
+                <button class="btn-action btn-new">Nouveau</button>
+                <button class="btn-action btn-discount">Remise</button>
+                <button class="btn-action btn-client">Client</button>
+                <button class="btn-action btn-print">Imprimer</button>
+              </div>
+
+              <div class="products-container">
+                <table id="sales-products-table" class="sales-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Code</th>
+                      <th>Désignation</th>
+                      <th>Stock</th>
+                      <th>Prix unit.</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
+              <div class="ticket-items">
+                <h3>Articles du ticket</h3>
+                <table id="ticket-items-table" class="items-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Désignation</th>
+                      <th>Qte</th>
+                      <th>Prix unit.</th>
+                      <th>Remise</th>
+                      <th>Total</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <aside class="sales-right card panel-dark">
+              <div class="ticket-info">
+                <div class="info-row">
+                  <span>Vendeur</span>
+                  <strong id="seller-name">CAISSE</strong>
+                </div>
+                <div class="info-row">
+                  <span>Ticket N°</span>
+                  <strong id="ticket-number">000062962</strong>
+                </div>
+              </div>
+
+              <div class="ticket-summary">
+                <div class="summary-row"><span>Total brut</span><strong id="total-brut">0 Ar</strong></div>
+                <div class="summary-row"><span>Remise</span><strong id="total-discount">0 Ar</strong></div>
+                <div class="summary-row"><span>A payer</span><strong id="amount-due">0 Ar</strong></div>
+                <div class="summary-row payment-input-row">
+                  <span>Montant payé</span>
+                  <input id="cash-received" type="number" value="0" min="0" placeholder="0" />
+                </div>
+                <div class="summary-row"><span>Payé</span><strong id="amount-paid">0 Ar</strong></div>
+                <div class="summary-row change-row"><span>A rendre</span><strong id="amount-change">0 Ar</strong></div>
+              </div>
+
+              <div class="payment-section">
+                <h4>Client</h4>
+                <select id="sale-client" class="client-select">
+                  <option value="">Divers</option>
+                </select>
+              </div>
+
+              <div class="payment-methods">
+                <h4>Modes de paiement</h4>
+                <div class="method-grid">
+                  <button class="method-btn active" data-method="cash"><span class="method-icon">💵</span><span>Espèces</span></button>
+                  <button class="method-btn" data-method="mobile"><span class="method-icon">📱</span><span>Mobile Money</span></button>
+                  <button class="method-btn" data-method="check"><span class="method-icon">🧾</span><span>Chèque</span></button>
+                  <button class="method-btn" data-method="card"><span class="method-icon">💳</span><span>Carte Bancaire</span></button>
+                  <button class="method-btn" data-method="credit"><span class="method-icon">📋</span><span>Crédit</span></button>
+                </div>
+              </div>
+
+              <div class="action-section">
+                <button class="btn-validate">Valider le paiement</button>
+                <div class="action-buttons-small">
+                  <button class="btn-small btn-delete">Enlever ligne</button>
+                  <button class="btn-small btn-clear">Vider ticket</button>
+                </div>
+                <button class="btn-close">Fermer la caisse</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="products" class="tab hidden card">
+          <h2>Gestion des produits</h2>
+          <form id="product-form">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Nom du produit *</label>
+                <input id="p-name" placeholder="ex: Fer rond 10" required />
+              </div>
+              <div class="form-group">
+                <label>Catégorie</label>
+                <input id="p-category" placeholder="ex: Quincaillerie" />
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="form-group">
+                <label>SKU / Référence</label>
+                <input id="p-sku" placeholder="ex: FR10" />
+              </div>
+              <div class="form-group">
+                <label>Coût (Ar) *</label>
+                <input id="p-cost" type="number" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>Prix (Ar) *</label>
+                <input id="p-price" type="number" placeholder="0" required />
+              </div>
+              <div class="form-group">
+                <label>Stock *</label>
+                <input id="p-stock" type="number" placeholder="0" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Code-barres</label>
+              <input id="p-barcode" placeholder="ex: 3123456789" />
+            </div>
+            <button type="submit" class="primary">Ajouter / Mettre à jour</button>
+          </form>
+          <table id="products-table">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>Catégorie</th>
+                <th>SKU</th>
+                <th>Prix (Ar)</th>
+                <th>Stock</th>
+                <th>Profit Potentiel</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <section id="clients" class="tab hidden card">
+          <h2>Gestion des clients</h2>
+          <form id="client-form">
+            <div class="grid-3">
+              <div class="form-group">
+                <label>Nom *</label>
+                <input id="c-name" placeholder="ex: Jean Dupont" required />
+              </div>
+              <div class="form-group">
+                <label>Téléphone</label>
+                <input id="c-phone" placeholder="ex: +261 32 XX XX XX" />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input id="c-email" type="email" placeholder="ex: client@email.com" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Adresse</label>
+              <input id="c-address" placeholder="ex: Antananarivo" />
+            </div>
+            <button type="submit" class="primary">Ajouter Client</button>
+          </form>
+
+          <table id="clients-table">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Téléphone</th>
+                <th>Email</th>
+                <th>Total Achats (Ar)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <section id="stock" class="tab hidden card">
+          <h2>Gestion du stock</h2>
+          <table id="stock-table">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>SKU</th>
+                <th>Stock Actuel</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <section id="reports" class="tab hidden card">
+          <h2>Rapports et statistiques</h2>
+          <div class="grid-2">
+            <div>
+              <h3>Rapport Quotidien</h3>
+              <button class="primary" onclick="showDailyReport()">Générer Rapport Aujourd'hui</button>
+            </div>
+            <div>
+              <h3>Rapport Mensuel</h3>
+              <button class="primary" onclick="showMonthlyReport()">Générer Rapport Mois</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="users" class="tab hidden card">
+          <h2>Gestion des utilisateurs</h2>
+          <div id="users-section">
+            <button id="btn-admin-create-user" class="primary">Créer Nouvel Utilisateur</button>
+            <table id="users-table">
+              <thead>
+                <tr>
+                  <th>Nom d'utilisateur</th>
+                  <th>Rôle</th>
+                  <th>Statut</th>
+                  <th>Date de Création</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="settings" class="tab hidden card">
+          <h2>Paramètres</h2>
+          <div class="grid-2">
+            <div>
+              <h3>Sauvegarde / Restauration</h3>
+              <button class="primary" onclick="exportDB()">Exporter BD (JSON)</button>
+              <button class="secondary" onclick="document.getElementById('import-file').click()">Importer BD (JSON)</button>
+              <input type="file" id="import-file" accept="application/json" style="display:none" />
+            </div>
+            <div>
+              <h3>Synchronisation</h3>
+              <div class="form-group">
+                <label>URL CouchDB Distant</label>
+                <input id="sync-url" placeholder="http(s)://host:5984/dbname" />
+              </div>
+              <button class="primary" onclick="syncDatabase()">Démarrer Sync</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
